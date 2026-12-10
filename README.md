@@ -1,95 +1,38 @@
-# Usage
-1. To develop your own user script with Solidjs, you first need to clone the project.
-```
-gh repo clone Ferhatduran55/solidjs-userscript
-```
-2. Then download the requirements:
-using `pnpm`
-```
-pnpm install
-```
-or `npm`
-```
-npm install
-```
-3. After the download is completed, you can adjust the userscript object in `package.json` as you wish by using the [setup guide](https://github.com/va4ok/userscript-builder?tab=readme-ov-file#setup). You can adjust the user script's metadata using the child meta object, where some adjustments come by default and you don't need to type them.
-```json package.json
-{
-  ...
-  "userscript": {
-    "entry": "./dist/index.js",
-    "dev": "./dist",
-    "release": "./release",
-    "fileName": "index",
-    "meta": {
-      "name": "new userscript",
-      "namespace": "http://tampermonkey.net/",
-      "version": "0.0.0",
-      "description": "new userscript",
-      "author": "You",
-      "match": [
-        "*://*.*"
-      ],
-      "grant": "GM_addStyle"
-    }
-  },
-  ...
-}
+# SolidJS userscript template
+
+A TypeScript template for building browser userscripts with SolidJS, Vite and Tailwind CSS. The included countdown is an example: replace it with your own interface.
+
+## Getting started
+
+Install [Bun](https://bun.sh/) 1.4.5 or newer and Node.js (required by some CLI tools; use Node 22.12+ or 24+ for Vite).
+
+```sh
+git clone https://github.com/Ferhatduran55/solidjs-userscript.git
+cd solidjs-userscript
+bun install --frozen-lockfile
+bun run dev:ui
 ```
 
-Note: `userscript.meta.grant = "GM_addStyle"` or `[... ,"GM_addStyle"]` Depending on the `grant` value in the `package.json`, `tailwindcss` styles are injected into the page using the [greasemonkey API](https://www.tampermonkey.net/documentation.php#api:GM_addStyle), so do not remove this part. If you are going to remove it, update the `injectCode` section in the `vite.config.js` file according to your own code.
-Style injection code:
-```javascript
-export default defineConfig({
-  ...
-  plugins: [
-    ...
-    cssInjectedByJsPlugin({
-      injectCode: (cssCode, options) => {
-        return `try{if(typeof document != 'undefined'){GM.addStyle(${cssCode});}}catch(e){console.error('vite-plugin-css-injected-by-js', e);}`;
-      },
-    }),
-    ...
-  ],
-  ...
-});
-```
-4. After setting, we build the user script using the commands defined in `package.json` can use [command guide](https://github.com/va4ok/userscript-builder?tab=readme-ov-file#setup)
-```json
-{
-  ...
-  "scripts": {
-    "build": "vite build && userscript-builder --mode dev",
-    "release:bugfix": "vite build && userscript-builder --mode bugfix",
-    "release:minor": "vite build && userscript-builder --mode minor",
-    "release:major": "vite build && userscript-builder --mode major"
-  },
-  ...
-}
-```
+The Vite server previews the demo in a normal page with hot reload. It does not emulate a userscript manager. To try it on a real site, run `bun run build` and install `dist/index.user.js` in a userscript manager such as Tampermonkey. Rebuild after changes. `bun run dev` creates an unminified userscript for debugging; it is not a watch process.
 
-5.After it is build, user script will be created in the `dist` folder by default.
-```
-pnpm build
-```
-![image](https://github.com/Ferhatduran55/solidjs-userscript/assets/42141771/42c2c871-a7ce-471e-b86f-055d5cfe16ac)
+## Customize
 
-If it is release, user script will be created in the `release` folder by default.
-```
-pnpm release:bugfix
-```
-![image](https://github.com/Ferhatduran55/solidjs-userscript/assets/42141771/ad20fb5e-1bc1-4246-985b-f215e4ab34f5)
+- Edit the `userscript.meta` fields in `package.json`, especially `name`, `namespace`, `description`, and `match`. Narrow `match` to the intended sites before installing: the default targets broadly.
+- Write your Solid components in `src/`; `src/index.tsx` mounts the demo on the document body. Adapt the mount point to your target website to avoid interfering with existing content.
+- CSS is bundled into the script and injected through `GM_addStyle` (or `GM.addStyle` when available), with a normal style element as fallback. Keep the corresponding grant if using the manager API. Tailwind's preflight styles affect the host page; consider scoping or disabling them for your script.
+- Configure aliases and build behavior in `vite.config.ts`; userscript headers and output paths are managed by [userscript-builder](https://github.com/va4ok/userscript-builder).
 
-These names are userscript.entry, userscript.dev, userscript.release and userscript.fileName values comes from in `package.json`.
+## Commands
 
-`userscript.entry`: First of all, the Solidjs project is built with vite and this file is saved in the dist folder, this value is the name of the saved file and the user script is created using this file.
+| Command                                                    | Purpose                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `bun run dev:ui`                                           | Start the browser preview                                                             |
+| `bun run dev`                                              | Type-check and create an unminified userscript                                        |
+| `bun run build`                                            | Type-check and create `dist/index.user.js`                                            |
+| `bun run typecheck`                                        | Check TypeScript types                                                                |
+| `bun run lint` / `bun run lint:fix`                        | Check / fix lint issues                                                               |
+| `bun run format` / `bun run format:check`                  | Format / check formatting                                                             |
+| `bun run clean`                                            | Remove generated output                                                               |
+| `bun run release:bugfix`, `release:minor`, `release:major` | Build a versioned release under `release/`; the builder also updates package metadata |
 
-`userscript.dev`: The location where the user script will be saved when it is built.
-
-`userscript.release`: The location where the user script will be saved when release.
-
-`userscript.fileName`: The new filename that the user script will receive when it is saved to its defined location, for example `[name].user.js`.
-
-There is a Countdown timer in the repository, you can use it to test.
-You can find the files by following the “index.jsx” code under src.
-you are free
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development checks. Licensed under [GPL-3.0](LICENSE).

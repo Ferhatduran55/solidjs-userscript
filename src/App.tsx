@@ -1,6 +1,6 @@
-import CountdownTimer from "@/components/CountdownTimer";
-import Welcome from "@/components/Welcome";
-import RandomDate from "@/utils/RandomDate";
+import CountdownTimer from '@/components/CountdownTimer';
+import Welcome from '@/components/Welcome';
+import RandomDate from '@/utils/RandomDate';
 
 const App = () => {
   const time = RandomDate();

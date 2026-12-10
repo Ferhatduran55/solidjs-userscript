@@ -1,3 +1,10 @@
-node_modules
-release
-dist
+node_modules/
+dist/
+release/
+.idx/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
